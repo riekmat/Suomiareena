@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E8332A">
+<title>SuomiAreena 2026 – aikataulu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#E8332A; --ink:#1A1614; --bg:#FAF6F2; --paper:#ffffff;
+    --lila:#6B4C9A; --muted:#7A7066; --line:#E7DED5;
+    --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box}
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .wrap{
+    max-width:920px;margin:0 auto;
+    padding-left:max(16px,var(--sl));
+    padding-right:max(16px,var(--sr));
+  }
+
+  /* ---------- header ---------- */
+  header.top{background:var(--red);color:#fff;position:relative;overflow:hidden;padding:26px 0 20px}
+  header.top::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;background:rgba(255,255,255,.10);border-radius:50%}
+  .brandrow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .mark{font-family:Archivo;font-weight:900;letter-spacing:.04em;font-size:clamp(24px,6vw,40px);border:3px solid #fff;border-radius:40px;padding:4px 18px;line-height:1;display:inline-block}
+  .kicker{font-family:Archivo;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:11.5px;opacity:.95}
+  .lead{margin:13px 0 0;max-width:62ch;font-size:13.5px;opacity:.95}
+  .lead b{font-weight:700}
+
+  /* ---------- sticky controls ---------- */
+  .controls{
+    position:sticky;top:0;z-index:40;background:rgba(250,246,242,.96);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .controls > .wrap{position:relative}
+  .days{display:flex;gap:8px;padding:10px 0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .days::-webkit-scrollbar{display:none}
+  .day{
+    flex:none;font-family:Archivo;font-weight:800;font-size:14px;letter-spacing:.02em;
+    border:2px solid var(--ink);background:transparent;color:var(--ink);
+    padding:7px 15px;border-radius:30px;cursor:pointer;transition:background .12s,color .12s;
+  }
+  .day small{display:block;font-family:Inter;font-weight:500;font-size:10px;letter-spacing:.05em;text-transform:uppercase;opacity:.6}
+  .day[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+  .day[aria-pressed="true"] small{opacity:.85}
+
+  .filters{display:flex;gap:8px;align-items:center;padding:0 0 10px}
+  .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:8px 14px}
+  .search input{
+    border:0;outline:0;background:transparent;width:100%;color:var(--ink);
+    font-family:inherit;font-size:16px; /* 16px stops iOS zoom-on-focus */
+    -webkit-appearance:none;appearance:none;
+  }
+  .search input::-webkit-search-decoration,.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+  .search svg{flex:none;opacity:.45}
+
+  .stagetoggle{
+    flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    border:1px solid var(--ink);background:var(--paper);color:var(--ink);
+    border-radius:24px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .stagetoggle .pill{background:var(--red);color:#fff;border-radius:20px;font-size:11px;font-weight:700;padding:1px 7px}
+  .stagetoggle .pill[data-all="true"]{background:var(--ink)}
+  .stagetoggle .chev{transition:transform .15s}
+  .stagetoggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+
+  .stagepanel{
+    display:none;position:absolute;left:0;right:0;top:100%;
+    background:var(--paper);border:1px solid var(--line);border-radius:0 0 14px 14px;
+    box-shadow:0 16px 30px rgba(20,10,5,.16);padding:12px 16px 14px;
+    max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch;z-index:50;
+  }
+  .stagepanel.open{display:block}
+  .stagewrap{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+  .stagebtn{
+    border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:7px 11px;
+    font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)
+  }
+  .stagebtn .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .stagebtn[aria-pressed="false"]{opacity:.38}
+  .ghost{background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;padding:8px 2px 2px}
+
+  @media (min-width:720px){
+    .stagetoggle{display:none}
+    .stagepanel{display:block;position:static;box-shadow:none;border:0;border-radius:0;padding:0 0 12px;max-height:none;overflow:visible}
+    .day:hover{background:var(--ink);color:#fff}
+    .stagebtn:hover{border-color:var(--ink)}
+    .ghost{padding:4px}
+  }
+
+  /* ---------- timeline ---------- */
+  main{padding:20px 0 80px}
+  .dayhead{font-family:Archivo;font-weight:900;font-size:clamp(28px,8vw,52px);letter-spacing:-.01em;line-height:.95;margin:6px 0 2px;text-transform:uppercase}
+  .daysub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .count{color:var(--red);font-weight:700}
+
+  .slot{display:grid;grid-template-columns:64px 1fr;gap:0;border-top:1px solid var(--line)}
+  .slot:first-of-type{border-top:0}
+  .slottime{
+    font-family:Archivo;font-weight:800;font-size:16px;padding:15px 10px 15px 0;color:var(--ink);
+    position:sticky;top:calc(var(--ctrlH, 116px) + 6px);align-self:start;
+  }
+  .cards{padding:10px 0;min-width:0}
+  .card{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:11px;padding:11px 13px;margin:5px 0}
+  .card .top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px}
+  .cardtime{
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    font-family:Archivo;font-weight:800;font-size:14.5px;color:var(--ink);letter-spacing:.01em;
+  }
+  .cardtime svg{width:13px;height:13px;opacity:.65;flex:none}
+  .badge{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:3px 9px;border-radius:20px;white-space:nowrap;flex:none}
+  .card h3{margin:2px 0 3px;font-size:15.5px;font-weight:700;line-height:1.32}
+  .who{margin:0;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px}
+  .empty b{color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:12px}
+  footer a{color:var(--red)}
+
+  @media (max-width:560px){
+    .slot{grid-template-columns:54px 1fr}
+    .slottime{font-size:14px;padding-top:16px}
+    .badge{font-size:9.5px;padding:3px 7px}
+  }
+  @media (max-width:380px){
+    .slot{grid-template-columns:46px 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap brandrow">
+    <span class="mark">SUOMIAREENA</span>
+    <span class="kicker">Ohjelma-aikataulu · Pori · Ti–Pe 23.–26.6.2026</span>
+  </div>
+  <div class="wrap"><p class="lead">Koko ohjelma <b>kellonajan mukaan</b>: valitse päivä, niin kaikkien lavojen ohjelmat näkyvät yhtenä aikajanana. Suodata lavoittain tai hae nimellä, otsikolla tai aiheella. Ohjelmamuutokset mahdollisia – ajantasainen ohjelma suomiareena.fi.</p></div>
+</header>
+
+<div class="controls" id="controls">
+  <div class="wrap">
+    <div class="days" id="days" role="group" aria-label="Valitse päivä"></div>
+    <div class="filters">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" inputmode="search" autocapitalize="none" autocorrect="off" placeholder="Hae: aihe, otsikko tai puhuja…" aria-label="Hae ohjelmasta">
+      </label>
+      <button class="stagetoggle" id="stagetoggle" aria-expanded="false" aria-controls="stagepanel">
+        Lavat <span class="pill" id="stagecount" data-all="true">9/9</span> <span class="chev" aria-hidden="true">▾</span>
+      </button>
+    </div>
+    <div class="stagepanel" id="stagepanel">
+      <div class="stagewrap" id="stages"></div>
+      <button class="ghost" id="reset">Näytä kaikki lavat</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <h1 class="dayhead" id="dayhead"></h1>
+  <p class="daysub" id="daysub"></p>
+  <div id="list"></div>
+</main>
+
+<footer class="wrap">
+  Koonnut SuomiAreena 2026 -ohjelmalehdestä. Tarkista viime hetken muutokset osoitteesta <a href="https://suomiareena.fi">suomiareena.fi</a>.
+</footer>
+
+<script>
+// SuomiAreena 2026 -ohjelma. Lähde: virallinen ohjelmalehti.
+// stage-avaimet: raati, kaup, kirkko, pavi, puuvilla, ranta, sata, satakunta, muu
+const STAGES = {
+  raati:    { name: "Raatihuoneenpuiston lava", color: "#E8332A" },
+  kaup:     { name: "Kaupungintalon pihan lava", color: "#6B4C9A" },
+  kirkko:   { name: "Kirkkolava",                color: "#1E8A6E" },
+  pavi:     { name: "Paviljonki",                color: "#E08A1E" },
+  puuvilla: { name: "Puuvillan lava",            color: "#2E6FB0" },
+  ranta:    { name: "Rantalava",                 color: "#D1397F" },
+  sata:     { name: "Sata Shipbuilding -lava",   color: "#4A5A6A" },
+  satakunta:{ name: "Satakunta-lava",            color: "#7A8A3A" },
+  muu:      { name: "Muu ohjelma",               color: "#8A8A8A" }
+};
+
+const DAYS = [
+  { key:"ti", label:"Ti 23.6.", long:"Tiistai 23.6." },
+  { key:"ke", label:"Ke 24.6.", long:"Keskiviikko 24.6." },
+  { key:"to", label:"To 25.6.", long:"Torstai 25.6." },
+  { key:"pe", label:"Pe 26.6.", long:"Perjantai 26.6." }
+];
+
+const EVENTS = [
+// ===================== TIISTAI 23.6. =====================
+{d:"ti",t:"06:30–09:30",s:"raati",title:"Huomenta Suomi",who:"MTV Uutiset"},
+{d:"ti",t:"10:00–10:30",s:"raati",title:"Sodankäynti muuttuu ja drooneja tippuu taivaalta – onko Suomi todella valmis?",who:"Suuri Turvallisuuspäivä · Katri Makkonen, Johanna Vuorelma, Aki-Mauri Huhtinen"},
+{d:"ti",t:"10:30–11:00",s:"raati",title:"Venäjän ja Kiinan hybridivaikuttaminen: mitä tapahtuu ja miten siihen vastataan?",who:"Laura Saarikoski, Milla Meretniemi, Mika Hentunen"},
+{d:"ti",t:"11:00–11:45",s:"raati",title:"Digitaalinen rintama kulkee korvien välissä – kuka huolehtii sen kestävyydestä?",who:"Katri Makkonen, Maria Keinonen, Markus Asikainen, Miriam Hautala"},
+{d:"ti",t:"12:00–12:45",s:"raati",title:"Pelastaako puolustusteollisuus Suomen talouden?",who:"Katri Makkonen, Laura Saarikoski, Jussi Järvinen, Mika Lintilä, Taina Susiluoto, Joakim Westerlund"},
+{d:"ti",t:"13:00–13:45",s:"raati",title:"Puolustusteollisuus ja -vienti murroksessa: turvallisuutta, kasvua ja vastuuta",who:"Katri Makkonen, Laura Saarikoski, Mika Heiskanen, Olli Ruutu, Petri Toljamo, Mikko Savola"},
+{d:"ti",t:"14:00–14:45",s:"raati",title:"Pohjoismaat demokratian ja turvallisuuden takaajina",who:"Katri Makkonen, Kristian Tornivaara, Matti Pesu, Mari Holopainen"},
+{d:"ti",t:"15:00–15:30",s:"raati",title:"Miksi puolustus saa maksaa, kun muusta leikataan?",who:"Laura Saarikoski, Pinja Perholehto, Mikko Savola, Esa Pulkkinen, Rosa Meriläinen"},
+{d:"ti",t:"15:30–16:15",s:"raati",title:"Mitä on kriittinen infra ja kokonaisturvallisuus käytännössä?",who:"Katri Makkonen, Aleksi Salmirinne, Annukka Ylivaara, Minna Helle"},
+{d:"ti",t:"16:15–17:00",s:"raati",title:"The future of transatlantic defence cooperation and NATO's strategic transformation",who:"Laura Saarikoski, Stuart Peach, Patrick Hébert, Karoliina Honkanen, Esa Pulkkinen"},
+{d:"ti",t:"17:00–17:45",s:"raati",title:"The power of deterrence and the legacy of peace – Finland's international role in 2026",who:"Oskari Eronen, Terhi Suominen, Tuomas Forsberg, Mikko Savola, Laura Davies"},
+{d:"ti",t:"18:00–19:00",s:"raati",title:"USA vetäytyy, Nato muuttuu – miten Eurooppa ottaa vastuuta ja miten Suomea puolustetaan?",who:"Katri Makkonen, Sauli Niinistö, Janne Jaakkola"},
+
+{d:"ti",t:"10:00–10:45",s:"kaup",title:"Miten ammatillinen koulutus vahvistaa maanpuolustuksellista kyvykkyyttä?",who:"Tredu ja Stadin AO · Jaakko Loikkanen, Kirsi Viskari, Maria Sarkkinen, Krista Puustelli, Irina Pellikka"},
+{d:"ti",t:"11:00–11:45",s:"kaup",title:"Ruokaturvattomuus Suomessa – onko kaikilla mahdollisuus terveyttä edistävään ruokaan?",who:"Marttaliitto · Roosa Grönberg, Aino Sarkia, Jelena Meinilä, Peter Polsa, Nina Elomaa, Emmi Lukkarila"},
+{d:"ti",t:"12:00–12:45",s:"kaup",title:"Karkaako nikotiinimarkkina valvonnasta?",who:"Savuton Nikotiiniala · Ivan Puopolo, Hannu Sinkkonen, Kari Luoto, Tere Sammallahti, Mirita Saxberg, Sari-Helena Bergqvist, Emma Isoherranen"},
+{d:"ti",t:"13:00–13:45",s:"kaup",title:"Polku uusista ideoista kestävään kasvuun: miten T&K muuntuu hyödyksi Suomelle?",who:"Suomen Akatemia ja Business Finland · Jaakko Loikkanen, Paula Eerola, Lassi Noponen, Minna Palmroth, Matti Latva-aho, Jussi Herlin"},
+{d:"ti",t:"14:00–15:00",s:"kaup",title:"Kestävämpi maailma",who:"Tulevaisuuden Suomi · SuomiAreena & PING Helsinki · Roni Back, Pinja Orre, Jutta Karjalainen, Niklas Kaskeala, Mirjam Sokka, Julia Thurén, Viliina Välimäki"},
+{d:"ti",t:"15:00–16:00",s:"kaup",title:"Tulevaisuuden toivo",who:"Tulevaisuuden Suomi · Roni Back, Pinja Orre, Jesse \"Branu\" Branthin, Jenni Haukio, Marja Pajulahti, Jayla Tammiharju, Niko Tamminen"},
+{d:"ti",t:"16:00–17:00",s:"kaup",title:"Turvallinen yhteiskunta",who:"Tulevaisuuden Suomi · Roni Back, Pinja Orre, Perttu Jussila, Anni Lintula, Leo Niemelä, Juho Rautvaara, Senni Jyrkiäinen"},
+{d:"ti",t:"17:00–17:45",s:"kaup",title:"Tulevaisuuden Suomi",who:"Tulevaisuuden Suomi · Roni Back, Pinja Orre, Elina Juntunen, Tero Ojanperä, Tommi Ristola, Shadia Rask"},
+
+{d:"ti",t:"10:00–10:45",s:"kirkko",title:"Naapurissani on metallitehdas – mitä se tarkoittaa?",who:"Boliden · Sanna Ukkola, Hanna-Leena Heikkilä, Olli Luoma, Kristiina Salonen, Markku Rimpinen"},
+{d:"ti",t:"11:00–11:45",s:"kirkko",title:"Velka-Suomesta vetovoimasuomeksi – talous kasvuun puhtaalla energialla",who:"Vaasan yliopisto · Atte Jääskeläinen, Joakim Strand, Minna Helle, Matti Vaattovaara, Minna Martikainen"},
+{d:"ti",t:"12:00–12:45",s:"kirkko",title:"Kasvukipuja – miten kaupungin kasvukivut voi kääntää kilpailueduksi?",who:"Porin kaupunki · Mari Haavisto, Lauri Inna, Mika Rajamäki, Anniina Honkanen, Minna Arve"},
+{d:"ti",t:"13:00–13:45",s:"kirkko",title:"Turvallisuus alkaa luonnosta – miten ilmasto ja luontokato muuttavat Suomen ulkopolitiikkaa?",who:"WWF Suomi, Ulkopoliittinen instituutti · Jari Luukkonen, Emma Hakala, Nina Elomaa, Julia Thurén, Johannes Koskinen, Inka Hopsu"},
+{d:"ti",t:"14:00–14:45",s:"kirkko",title:"Mitä kaasua? – Suomen energiatulevaisuus selitettynä",who:"Gasgrid Finland · Peter Nyman, Sari Multala, Olli Sipilä, Jukka Leskelä, Johanna Sipola"},
+{d:"ti",t:"15:00–15:45",s:"kirkko",title:"Kuntien ja seurakuntien kohtalonyhteys",who:"Suomen ev.lut. kirkko · Annmari Salmela, Eve Rämö, Timo Aro, Timo Reina, Niilo Pesonen"},
+{d:"ti",t:"16:00–16:45",s:"kirkko",title:"Kuka hyötyy datakeskuksista?",who:"Datakeskusteollisuus · Antti 'Jogi' Poikola, Mikko Toivanen, Ville Merinen, Asta Sihvonen-Punkka, Tuomas Särkilahti, Karoliina Partanen"},
+{d:"ti",t:"17:00–17:45",s:"kirkko",title:"Kulttuurikeskustelu: Toivon ilta",who:"Kirkon kulttuuriasioiden neuvottelukunta · Jenni Haukio, Maaret Kallio, Mari Leppänen"},
+
+{d:"ti",t:"10:00–10:45",s:"pavi",title:"Krääsätaloudesta kohti kestävää kuluttamista",who:"Pohjoismaiden ministerineuvosto ja Joutsenmerkki · Merja Mähkä, Paula Lehtomäki, Niklas Kaskeala, Tiina Vyyryläinen, Juha Beurling-Pomoell"},
+{d:"ti",t:"11:00–11:45",s:"pavi",title:"Energiasiirtymän voittajat ja häviäjät",who:"STN Just Energy · Minna Näsman, Juha Peltomaa, Lasse Peltonen, Enni Ruokamo, Sini Numminen, Aaron Michelin, Juha Beurling-Pomoell"},
+{d:"ti",t:"12:00–12:45",s:"pavi",title:"Sää muuttui – olemmeko varautuneet? Miten suojata oma ja yhteinen omaisuus?",who:"If Vakuutus · Anna Ståhle, Tia Mäki, Sari Multala, Miika Meretoja, Pauliina Jalonen, Marju Silander"},
+{d:"ti",t:"13:00–13:45",s:"pavi",title:"Lunta tupaan! – mikä on Suomen suunnitelma merivirtojen heikkenemisen varalle?",who:"Operaatio Arktis · Anni Pokela, Liina Huttunen, Hiski Haukkala, Emilia Kullas, Niina Malm"},
+{d:"ti",t:"14:00–14:45",s:"pavi",title:"Mitä terveys- ja hyvinvointiala tuo Suomen talouteen?",who:"Lääketeollisuus · Mervi Kallio, Vilhelm Junnila, Atte Jääskeläinen, Mikko Heikkinen, Olli Rehn, Nina Ekholm-Wenberg"},
+{d:"ti",t:"15:00–15:45",s:"pavi",title:"Sama sairaus, eri postinumero – onko lääkehoito tuurista kiinni?",who:"Lääketeollisuus · Mervi Kallio, Katri Asikainen, Timo Seppälä, Sari Sarkomaa"},
+{d:"ti",t:"16:00–16:45",s:"pavi",title:"Luotammeko uusiin lääkehoitoihin: onko Suomi pohjoismainen hyvinvointivaltio?",who:"Lääketeollisuus · Mervi Kallio, Eeva Kalli, Lauri Pelkonen, Matias Mäkynen, Minna Kumpula, Hanna-Mari Jauhonen"},
+{d:"ti",t:"17:00–17:45",s:"pavi",title:"Turvaako Suomi lääkehoidon ja rokotteet, kun maailma horjuu?",who:"Lääketeollisuus · Mervi Kallio, Aino-Kaisa Pekonen, Eija Pelkonen, Teija Kotomäki, Toni Lahti"},
+
+{d:"ti",t:"10:00–10:45",s:"puuvilla",title:"Luottamus koetuksella – onko varautuminen yhdenvertaista?",who:"Invalidiliitto, Kuuloliitto, Näkövammaisten liitto · Nina Rahkola, Milla Ilonen, Ira Pasi, Markku Möttönen, Sami Virtanen"},
+{d:"ti",t:"11:00–11:45",s:"puuvilla",title:"Kansanterveyttä etänä – kenelle digi sopii ja millä ehdoilla?",who:"Diabetesliitto, Filha, Hengitysliitto, Sydänliitto, Syöpäjärjestöt · Riitta Väkeväinen, Heli Salo, Mika Kortelainen, Juha Viertola, Saara Hyrkkö"},
+{d:"ti",t:"12:00–12:45",s:"puuvilla",title:"Syövän varhainen tunnistaminen – investointi, joka pelastaa henkiä",who:"MSD Finland & Siemens Healthineers · Tuula Vasankari, Jussi Koivunen, Roberto Blanco Sequeiros, Sari Sarkomaa, Lotta Hamari"},
+{d:"ti",t:"13:00–13:45",s:"puuvilla",title:"Syövän hoitotulokset laskussa – syöpästrategiaan investoimalla uuteen nousuun?",who:"FICAN ja Suomen Syöpäinstituutin säätiö · Johannes Malkamäki, Taru Salovaara, Leila Vaalavirta, Heikki Ekroos, Hanne Kuitunen"},
+{d:"ti",t:"14:00–14:45",s:"puuvilla",title:"Miljardi säästöön ilman leikkauksia – miksi se ei kiinnosta päättäjiä?",who:"Diakonissalaitos · Robert Sundman, Roope Uusitalo, Liina-Kaisa Tynkkynen, Pinja Perholehto, Vesa Sarmia"},
+{d:"ti",t:"15:00–15:45",s:"puuvilla",title:"Musiikkikasvatus luottamuksen rakentajana suomalaisessa yhteiskunnassa",who:"Suomen musiikkioppilaitosten liitto · Jouni Auramo, Eeva Kalli, Inka Hopsu, Paula Jordan, Minna Huotilainen, Krista Kiuru, Mia Laiho"},
+{d:"ti",t:"16:00–16:45",s:"puuvilla",title:"Mitä jos rakennettaisiin niin, ettei tarvitse hävetä 10 vuoden päästä?",who:"Energiatehokas Eristeteollisuus · Anna Ståhle, Peter Lind, Sari Multala, Jari Luukkonen"},
+{d:"ti",t:"17:00–17:45",s:"puuvilla",title:"Perinnöt lihoiksi ja naiset kotiin – vanhushoivan ratkaisu?",who:"Finanssiala · Pauliina Kaaresvirta-Huhta, Tuomo Yli-Huttula, Paulus Torkki, Mia Laiho, Krista Kiuru, Elli Aaltonen"},
+
+{d:"ti",t:"10:00–10:45",s:"ranta",title:"Irti #luottamusjarrusta! – mutta miten?",who:"Vapaaehtoistyö.fi · Laura Mäkäläinen, Ville Pellinen, Anyara Granskog Wise, Pinja Eskola, Henri Leino, Janette Santonen"},
+{d:"ti",t:"11:00–11:45",s:"ranta",title:"Miten ammatillinen koulutus vahvistaa yhteiskunnan kriisinkestävyyttä?",who:"Sataedu · Miia Lindström, Mari Fabig, Matti Isokallio, Veli-Matti Lamppu, Hannele Seppälä"},
+{d:"ti",t:"12:00–12:45",s:"ranta",title:"Pelottavat nuoret ja pelottava tulevaisuus – mistä rakentuu luottamus eri maailmojen välille?",who:"Turun yliopisto: FinnBrain · Linnea Karlsson, Riikka Korja, Sonja Puolakka, Jari Taponen"},
+{d:"ti",t:"13:00–13:45",s:"ranta",title:"Sanoja syötäväksi – kuka maksaa laskun?",who:"Kespro · Pinja Perholehto, Juhana Brotherus, Päivi Nerg, Essi Hellén"},
+{d:"ti",t:"14:00–14:45",s:"ranta",title:"Kulttuuri ja urheilu yhteisöllisyyden rakentajina",who:"Suomen Kulttuurirahasto · Laura Arffman, Timo Furuholm, Eeva Saarinen, Katariina Havukainen, Matti T.J. Heino"},
+{d:"ti",t:"15:00–15:30",s:"ranta",title:"\"Sitä kuusta kuuleminen\" – metsät luonnonvarana ja uudistuvan talouden perustana",who:"Metsäkeskustelut · Peter Nyman, Janne Kotiaho, Mirja Mikkilä, Tomi Salo"},
+{d:"ti",t:"15:30–16:00",s:"ranta",title:"\"Jos metsään haluat mennä nyt\" – metsät hyvinvoinnin ja arjen rakentajina",who:"Metsäkeskustelut · Peter Nyman, Mari Pantsar, Liisa Tyrväinen, Jenni Suojasto"},
+{d:"ti",t:"16:00–16:30",s:"ranta",title:"\"Niin hyvää puuta\" – metsät ja puutuotteet ilmasto- ja ympäristöpolitiikan osana",who:"Metsäkeskustelut · Peter Nyman, Paula Lehtomäki, Mikko Mönkkönen, Kirsi Juva"},
+{d:"ti",t:"16:30–17:00",s:"ranta",title:"\"Näemmekö metsän puilta?\" – miksi metsistä on niin vaikea puhua?",who:"Metsäkeskustelut · Peter Nyman, Saara Hyrkkö, Paula Lehtomäki"},
+{d:"ti",t:"17:30–18:15",s:"ranta",title:"Tulevaisuusvalta nuorille: nuorten visio 2040-luvun Euroopasta",who:"Nuorten ilmasto- ja energiavisio 2040 · Rosa Meriläinen, Pinja Perholehto, Jukka Vahti, Jenni Palukka, Kaneli Seppänen"},
+
+{d:"ti",t:"10:00–10:45",s:"sata",title:"Miksi Suomessa ei puhuta investointien huoltovarmuudesta?",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Jani Eloranta, Mikael Pentikäinen, Maija Liiri"},
+{d:"ti",t:"11:00–11:20",s:"sata",title:"Yhdessä jäätä särkemään!",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Lauri Kilkku, Krista Kiuru, Kim Salmi"},
+{d:"ti",t:"11:20–12:00",s:"sata",title:"Voiko Suomi houkutella investointeja olemalla Irlanti?",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Emilia Kullas, Noora Saksa, Antti Leino"},
+{d:"ti",t:"12:00–12:45",s:"sata",title:"Heikko työllisyyskehitys kätkee alleen todellisen myrkyn Suomen talouskasvulle",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Maria Mäkynen, Minna Vanhala-Harmanen, Sanna Rantanen"},
+{d:"ti",t:"13:00–13:45",s:"sata",title:"Pitkäjänteisyyttä ilmastopolitiikkaan: miten investointiympäristö rakennetaan",who:"Energiakaupungit ja Pori Energia · Eero Haapalehto, Pertti Menonen, Maggie Keskinen, Mikkel Näkkäläjärvi, Antti Siika-aho"},
+{d:"ti",t:"14:00–14:20",s:"sata",title:"Miten Pohjois-Pohjanmaa varmisti itselleen yli 14 mrd€ investoinnit?",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Antti Norkio"},
+{d:"ti",t:"14:20–14:55",s:"sata",title:"Vihreän siirtymän investoinneista elinvoimainvestointeihin",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Mika Lintilä, Emilia Kullas, Antti Norkio"},
+{d:"ti",t:"15:00–15:45",s:"sata",title:"Totuus investointien Suomesta",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Matti Kontu, Niina Luomanen, Taru Tujunen, Jukka Erlund"},
+{d:"ti",t:"15:50–16:10",s:"sata",title:"Miten suomalaiset tarinat valloittavat maailman",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Riku Salomaa, Sara Nordberg, Tuomo Puumala"},
+{d:"ti",t:"16:15–16:45",s:"sata",title:"Poliitikkopaneeli: miltä seuraavan hallituksen kasvupaketti voisi näyttää?",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Antti Kurvinen, Joona Räsänen, Vilhelm Junnila"},
+{d:"ti",t:"16:45–17:15",s:"sata",title:"Milloin Suomessa ymmärretään aineettoman pääoman merkitys kasvulle?",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Juho Romakkaniemi, Roope Lehtinen, Inka Hopsu"},
+{d:"ti",t:"17:15–18:00",s:"sata",title:"Suomalainen voittaa aina",who:"Investointien Suomi · Anni Erkko, Merja Mähkä, Reija Airas, Heidi Salmi, Anna Storm"},
+
+{d:"ti",t:"10:00–10:45",s:"satakunta",title:"Suuri Trump-keskustelu: mitä on odotettavissa?",who:"Suomen Yrittäjät · Jari Korkki, Markku Ruotsila, Maria Lindén, Elina Väntönen, Petri Salminen"},
+{d:"ti",t:"11:00–11:45",s:"satakunta",title:"Yrittäjänä julkisuudessa: tuki vai taakka?",who:"Suomen Yrittäjät · Sami Sykkö, Paola Suhonen, Pia Erlund, Natalia Salmela"},
+{d:"ti",t:"12:00–12:45",s:"satakunta",title:"Satakunnan kärkipoliitikkoväittely: kuka näyttää suunnan?",who:"Suomen Yrittäjät · Nina Rahkola, Petri Huru, Eeva Kalli, Krista Kiuru, Mikael Ropo"},
+{d:"ti",t:"13:00–13:45",s:"satakunta",title:"Nuoret tähtäävät maailmalle: jarruttavatko suomalainen vaatimattomuus ja kateus?",who:"Suomen Yrittäjät · Sami Sykkö, Katra Solopuro, Olli Ojamo, Mirva Putro, Ada Filppa"},
+{d:"ti",t:"14:00–14:45",s:"satakunta",title:"Arkipyhät pois vai ei – miten työelämää pitäisi uudistaa?",who:"Suomen Yrittäjät · Jari Korkki, Minna Helle, Päivi Puonti, Pia Hiltunen, Jarkko Eloranta, Jaana Iso-Hätälä, Atte Rytkönen-Sandberg"},
+{d:"ti",t:"15:00–15:45",s:"satakunta",title:"Nuoret, perheet ja yrittäjät murroksessa: kuka pitää huolen Suomesta?",who:"Suomen Yrittäjät · Nina Rahkola, Tiina Ristikari, Mikael Pentikäinen, Jenni Kärkkäinen, Pauliina Pulkkinen"},
+{d:"ti",t:"16:00–16:45",s:"satakunta",title:"Luovuus kasvun moottorina: voiko yritystä johtaa ilman kulttuuria?",who:"Suomen Yrittäjät & Suomen Kulttuurirahasto · Sami Sykkö, Siamäk Naghian, Mira Luoti, Ervin Latimer"},
+{d:"ti",t:"17:00–17:45",s:"satakunta",title:"Puolueiden johtavat nimet kertovat: kuka käynnistää kasvun?",who:"Suomen Yrittäjät · Nina Rahkola, Petri Salminen, Jukka Kopra, Antti Kurvinen, Joakim Vigelius, Joona Räsänen"},
+{d:"ti",t:"23:00–01:00",s:"satakunta",title:"MM-futiksen kisakatsomo: Englanti – Ghana",who:"Veikkaus, Satakunnan Osuuskauppa, MTV"},
+
+{d:"ti",t:"10:00–18:00",s:"muu",title:"Lasten oma MiniParlamentti ja Keksijätyöpajat",who:"Samsung ja Tiedekoulu · Eteläranta"},
+{d:"ti",t:"13:00–15:00",s:"muu",title:"Erilainen Mingle – 10-vuotisjuhlatapahtuma",who:"Tukiranka ym. · Keski-Porin kirkko · Jenni Kokander, Tapio Luoma, Annika Saarikko, Mari Keturi, Heli Lukka"},
+{d:"ti",t:"13:30–14:15",s:"muu",title:"Avoin pianonsoiton mestarikurssi – kurkistus musiikin taiteen perusopetukseen",who:"Suomen musiikkioppilaitosten liitto · Promenadisali"},
+{d:"ti",t:"19:00–20:00",s:"muu",title:"Piispojen iltahetki",who:"Suomen ev.lut. kirkko · Tapio Luoma, Juha Raitio · Keski-Porin kirkko"},
+{d:"ti",t:"20:00–21:45",s:"muu",title:"Hop!Fest",who:"hopfest.fi"},
+
+// ===================== KESKIVIIKKO 24.6. =====================
+{d:"ke",t:"06:30–09:30",s:"raati",title:"Huomenta Suomi",who:"MTV Uutiset"},
+{d:"ke",t:"10:00–10:45",s:"raati",title:"Kesäaamu maailmanpolitiikan äärellä",who:"Ulkopoliittinen instituutti · Katariina Mustasilta, Hiski Haukkala, Joel Linnainmäki, Matti Pesu, Iro Särkkä"},
+{d:"ke",t:"11:00–11:45",s:"raati",title:"Maalia ja maaleja – mitä yritykset voivat saavuttaa yhdessä kulttuuri- ja urheilualan kanssa?",who:"Neoen Renewables Finland · Sami Sykkö, Jerri Loikkanen, Nasima Razmyar, Rosa Meriläinen, Jussi Raita, Yiorgos Slunga"},
+{d:"ke",t:"12:00–17:30",s:"raati",title:"Politiikkaralli",who:"Eduskuntapuolueet & SuomiAreena · juonto Katri Makkonen, Ville Blåfield, Adile Sevimli · yli 20 kansanedustajaa"},
+{d:"ke",t:"18:00–19:00",s:"raati",title:"On miesten aika taistella naisiin kohdistuvaa väkivaltaa vastaan",who:"Tyttöjen ilta · SuomiAreena ja UN Women Suomi · David Pelicot, Suzanne Innes-Stubb, Ville Blåfield"},
+{d:"ke",t:"20:00–22:00",s:"raati",title:"Puheenjohtajatentti",who:"MTV Uutiset · Maria Nykänen, Alec Neihum"},
+
+{d:"ke",t:"10:00–10:30",s:"kaup",title:"Nordic Council Environment Prize nominees revealed",who:"Nordic Day · Peter Nyman, Eeva Furman, Harriet Zilliacus"},
+{d:"ke",t:"10:30–11:00",s:"kaup",title:"Rajoituksia vai tukea nuorille? Pohjoismaisia suosituksia turvallisempaan digitaaliseen demokratiaan",who:"Nordic Day · Marleena Pelli, Sirkku Kotilainen, Aarre Okkonen, Fatim Diarra"},
+{d:"ke",t:"11:00–11:45",s:"kaup",title:"Tutkimusjulkistus: luottamuksen tila Pohjoismaissa",who:"Nordic Day · Peter Nyman, Johanna Vuorelma, Mikko Hormio, Annukka Ylivaara, Ville Väyrynen"},
+{d:"ke",t:"12:00–12:45",s:"kaup",title:"Tältä voisi näyttää yhteispohjoismainen huippuyliopisto?",who:"Nordic Day · Marleena Pelli, Sari Lindblom, Taru Tujunen, Maija Liiri, Oras Tynkkynen"},
+{d:"ke",t:"13:00–13:45",s:"kaup",title:"KAJ:sta Nordic noiriin – miksi emme tee enemmän kulttuurivientiä yhdessä?",who:"Nordic Day · Peter Nyman, Sari Aalto-Setälä, Sören Lillkung, Kalle Silfverberg, Sanna Piiroinen"},
+{d:"ke",t:"14:00–14:45",s:"kaup",title:"Näin syntyy uusi Kalmarin unioni – miten Pohjola voi johtaa Eurooppaa kaupassa ja turvallisuudessa?",who:"Nordic Day · Marleena Pelli, Kristian Tornivaara, Iro Särkkä, Ville Voipio, Henrik Wickström"},
+{d:"ke",t:"15:00–15:45",s:"kaup",title:"Ambassadors' discussion: how to build the ideal Nordic country – and why is Canada invited to the party?",who:"Nordic Day · Peter Nyman, H.E. Jakob Nymann-Lindegren, H.E. Eva Fagerman, H.E. Patrick Hébert, Ville Väyrynen"},
+{d:"ke",t:"16:00–16:30",s:"kaup",title:"Luottamus ja resilienssi Pohjoismaiden kriisinkestävyyden perustana",who:"Nordic Day · Marleena Pelli, Hilma Salonen, Jonna Lehikoinen, Nasima Razmyar"},
+{d:"ke",t:"16:30–17:00",s:"kaup",title:"Pohjoinen ratkaisee: mineraalit, energia ja digitaalinen suvereniteetti",who:"Nordic Day · Peter Nyman, Saku Vuori, Joonas Leppänen, Miapetra Kumpula-Natri"},
+{d:"ke",t:"17:00–17:45",s:"kaup",title:"Joko nyt on pohjoismaisen yhteistyön uusi aika?",who:"Nordic Day · Marleena Pelli, Matti Vanhanen, Anders Adlercreutz, Ville Väyrynen, Eva Biaudet"},
+
+{d:"ke",t:"10:00–10:45",s:"kirkko",title:"Suomeen yhteinen teknologiavisio – miten suomalainen teknologiaosaaminen ratkaisee talouskasvua?",who:"Capgemini · Mari Haavisto, Juhani Suhonen, Taina Susiluoto, Jarno Limnell"},
+{d:"ke",t:"11:00–11:45",s:"kirkko",title:"Sadasosa lapsista syö riittävästi kasviksia – miksi tieto ei muutu arjen teoiksi?",who:"Lidl · Pippa Laukka, Anders Adlercreutz, Shawn Huff, Maija Moisander, Marjaana Lahti-Koski, Milla Westerling, Ernest Lawson"},
+{d:"ke",t:"12:00–12:45",s:"kirkko",title:"Voiko tulevaisuuteen luottaa? Elinkeinoelämä näyttää suuntaa",who:"EK, Keskuskauppakamari, Perheyritysten liitto, Suomen Yrittäjät · Jaakko Loikkanen, Minna Helle, Juho Romakkaniemi, Minna Vanhala-Harmanen, Mikael Pentikäinen"},
+{d:"ke",t:"13:00–13:45",s:"kirkko",title:"Luottamus tekoälyyn: kilpailukyvyn ja kriittisen päätöksenteon uusi kulmakivi?",who:"Futurice · Piritta van der Beek, Aku Kelo, Johanna Saarinen, Mikko Kenni"},
+{d:"ke",t:"14:00–14:45",s:"kirkko",title:"Svenskans betydelse för Finlands framtid",who:"Svenska Finlands folkting · Marianne Sundholm, Anders Adlercreutz, Maaret Castrén, Antti Kurvinen, Nasima Razmyar"},
+{d:"ke",t:"15:00–15:45",s:"kirkko",title:"In the name of God",who:"Suomen ev.lut. kirkko · Pauliina Parhiala, Tapio Luoma, Tamàs Fabiny, Zach Courter, Tuomas Forsberg"},
+{d:"ke",t:"16:00–16:45",s:"kirkko",title:"Suuri meriteollisuuskeskustelu",who:"Rauma Marine Constructions · Emilia Kullas, Mika Nieminen, Matias Marttinen, Jussi Hattula, Taina Susiluoto, Janne Känkänen"},
+{d:"ke",t:"17:00–17:45",s:"kirkko",title:"Kriisinkestävä Suomi – miten varaudumme digiajassa?",who:"Microsoft Oy · Teemu Vidgrén"},
+
+{d:"ke",t:"08:45–09:45",s:"pavi",title:"Tiedeaamu: lihavuuden mullistuva hoito & naisten vähätellyt sairaudet",who:"Helsingin yliopisto · Ville Blåfield, Elisabeth Widén, Kirsi Pietiläinen"},
+{d:"ke",t:"10:00–10:45",s:"pavi",title:"Vieläkö henki kulkee? Itämeri avuntarpeessa",who:"John Nurmisen Säätiö, Canon Suomi · Marja Sannikka, Pekka Tuuri, Miina Mäki, Tommi Laitinen"},
+{d:"ke",t:"11:00–12:45",s:"pavi",title:"Tulevaisuuden Suomen innovaatiot – mikä on seuraava läpimurto?",who:"SuomiAreena & PING Helsinki · Pinja Orre, Olli Mäkelä, Leo Niemelä, Leena Hallamaa, Emmi Jäkkö, Jaana Hirsikangas, Noora Saksa, Mikko Käkelä, Elina Juntunen"},
+{d:"ke",t:"13:00–13:45",s:"pavi",title:"Kaiken keskellä on aivot – miten Suomesta tehdään onnellisin kansa?",who:"Kansallinen neurokeskus · Kirsi Alm-Siira, Paula Risikko, Maria Mäkynen, Linnea Karlsson, Eero Rissanen, Saara Hassinen, Mika Martikainen"},
+{d:"ke",t:"14:00–14:45",s:"pavi",title:"Suuri työelämäkeskustelu: kenen ehdoilla eteenpäin?",who:"Ammattiliitto Pro · Robert Sundman, Ville Valkonen, Jessi Jokelainen, Taina Susiluoto, Niko Simola"},
+{d:"ke",t:"15:00–15:50",s:"pavi",title:"Myytti: tasa-arvo on Suomessa jo riittävällä tasolla",who:"Tyttöjen ilta · SuomiAreena ja UN Women Suomi · Anu Ubaud, Pihla Keto-Huovinen, Fatim Diarra, Adina Nivukoski, Saara Salminen"},
+{d:"ke",t:"16:00–16:50",s:"pavi",title:"All male panel",who:"Tyttöjen ilta · SuomiAreena ja UN Women Suomi · Jani Toivola, Matti Vanhanen, Tapio Luoma, Elias Kuosmanen, Ernest Lawson"},
+{d:"ke",t:"16:50–17:40",s:"pavi",title:"Mitä tapahtuu, jos puolet lahjakkuudesta jää käyttämättä?",who:"Tyttöjen ilta · SuomiAreena ja UN Women Suomi · Anu Ubaud, Hanna Himanka, Essi Sainio, Reetta Siltasalmi, Annukka Ylivaara"},
+
+{d:"ke",t:"10:00–10:45",s:"puuvilla",title:"Kun muisti sairastuu, kestääkö sote? – Alzheimerin taudin vaikutukset",who:"BioArctic ja Eisai · Maria Nykänen, Krista Kiuru, Sari Sarkomaa, Erkki Soini, Hanna-Maria Roitto, Markus Halminen"},
+{d:"ke",t:"11:00–11:45",s:"puuvilla",title:"Suuri sosiaaliturvakeskustelu – sosiaaliturvan seuraavat siirrot 2030-luvulle",who:"Kela · Marika Ahonen, Annika Saarikko, Anna Järvinen, Lasse Lehtonen, Matias Mäkynen, Jaana Laitinen-Pesola, Mia Laiho"},
+{d:"ke",t:"12:00–12:45",s:"puuvilla",title:"Tekojen aika: miten lihavuuskehitys käännetään?",who:"Lihavuuden ennaltaehkäisyn ja hoidon verkosto · Eeva Lehtimäki, Shawn Huff, Lotta Hamari, Sari Sarkomaa, Sanna Vauranoja"},
+{d:"ke",t:"13:00–13:45",s:"puuvilla",title:"Terve!Areena: voiko harvinaissairas luottaa hoitoon – ja mikä Suomessa muuttuu nyt?",who:"CSL, Munuais- ja maksaliitto, Vaskuliittiyhdistys, Ahjo · Eva Torra, Ville Väyrynen, Satu Mäkelä, Sally Leskinen, Maarit Heinimäki, Runo Nopanen"},
+{d:"ke",t:"14:00–14:45",s:"puuvilla",title:"Maksakuolleisuus kasvussa – miksi rasvamaksaa ei vieläkään oteta tosissaan?",who:"Boehringer Ingelheim, Munuais- ja Maksaliitto · Tarja Teitto-Tuckett, Fredrik Åberg, André Heikius, Krista Kiuru, Hermanni Hyytiälä"},
+{d:"ke",t:"15:00–15:45",s:"puuvilla",title:"Luottamus ja rahat hukassa? Miten pelastamme suomalaisen hyvinvointivaltion",who:"Turun yliopisto & THL: INVEST · Johanna Peltoniemi, Jani Erola, Pasi Moisio, Laura Rissanen, Emilia Kangaskolkka"},
+{d:"ke",t:"16:00–16:45",s:"puuvilla",title:"Treenikassi olalle – lisääkö liikkuminen työkykyä ja tuottavuutta?",who:"Työterveyslaitos · Juha Hietanen, Hanna Hakulinen, Sanna Kulmala, Miia Malvela, Pauli Forma"},
+{d:"ke",t:"17:00–17:45",s:"puuvilla",title:"Vastinetta veroille?",who:"Veronmaksajain Keskusliitto · Antti Oksanen, Saara-Sofia Sirén, Saara Hyrkkö, Joakim Vigelius, Teemu Lehtinen"},
+
+{d:"ke",t:"10:00–10:45",s:"ranta",title:"Vety, data vai hype?",who:"Vetyareena · Nina Rahkola, Antti 'Jogi' Poikola, Satu Sipola, Lassi Noponen, Oras Tynkkynen"},
+{d:"ke",t:"11:00–11:45",s:"ranta",title:"Poliitikkopaneeli: nyt on Suomen aika!",who:"Vetyareena · Nina Rahkola, Herkko Plit, Jukka Kopra, Eeva Kalli, Petri Huru, Pinja Perholehto"},
+{d:"ke",t:"12:00–12:45",s:"ranta",title:"Talteenotosta teolliseksi liiketoiminnaksi: miten CO₂ ja vety muuttuvat markkinoiksi?",who:"Vetyareena · Paula Lehtomäki, Tomi Salo, Tuomas Tikka, Mikko Ulvinen"},
+{d:"ke",t:"13:00–13:45",s:"ranta",title:"Vihreä siirtymä maksaa – koska olemme valmiita siihen?",who:"Vetyareena · Nina Rahkola, Herkko Plit, Taina Susiluoto, Stefan Sundman, Otto Andersson"},
+{d:"ke",t:"14:00–14:45",s:"ranta",title:"Pullonkaula vai supervoima: Suomen energiainfrat tulevaisuudessa",who:"Vetyareena · Nina Rahkola, Olli Sipilä, Asta Sihvonen-Punkka, Olli Sirkka, Leena Sivill"},
+{d:"ke",t:"15:00–15:45",s:"ranta",title:"Mikä kulkee vedyllä ja synteettisillä polttoaineilla?",who:"Vetyareena · Nina Rahkola, Hans Ahola, Tiina Tuurnala, Mira Linnamaa, Riku Aho"},
+{d:"ke",t:"16:00–16:45",s:"ranta",title:"Omavaraisuus ja resilienssi maailman myllerryksessä",who:"Vetyareena · Nina Rahkola, Markku Viitasaari, Matti Vaattovaara, Samu Paukkunen, Elina Laurinen"},
+{d:"ke",t:"17:00–17:45",s:"ranta",title:"Finnish love affair – Napakymppi",who:"Vetyareena · Nina Rahkola, Erika Laajalahti, Matias Ollila, Riitta Silvennoinen, Lauri Inna"},
+{d:"ke",t:"18:00–18:30",s:"ranta",title:"Lidlin suuri kasvisvisa",who:"Lidl · Nina Rahkola, Ernest Lawson, Essi Hellén, Sofia Virta, Petri Keskitalo, Shawn Huff, Amanda Kotaja"},
+
+{d:"ke",t:"10:00–10:45",s:"sata",title:"Vapaus onnistua, vastuu huolehtia – millainen Suomi rakennetaan 2040-luvulle?",who:"Kokoomus"},
+{d:"ke",t:"11:00–11:45",s:"sata",title:"SDP esittää: tekoälyllä tuottavuutta & Satakunnan demaripäättäjät lavalla",who:"SDP · Mikkel Näkkäläjärvi, Timo Harakka, Miapetra Kumpula-Natri, Juha Viitala, Krista Kiuru, Heidi Viljanen"},
+{d:"ke",t:"12:00–12:45",s:"sata",title:"Turvallisuus ja maahanmuutto – politiikan ajankohtaiskatsaus",who:"Perussuomalaiset · Joakim Vigelius, Mari Rantanen"},
+{d:"ke",t:"13:00–13:45",s:"sata",title:"Lisää positiivista työelämäpuhetta – ihan tavallinen hyvä työarki näkyväksi",who:"SOK · Ira Hammermann, Hanne Lehtovuori, Annika Rönni-Sällinen, Matias Marttinen"},
+{d:"ke",t:"14:00–14:45",s:"sata",title:"Muskari – tule kokemaan yhteinen musiikin ilo!",who:"SuomiAreena, SML, Palmgren-konservatorio"},
+{d:"ke",t:"15:00–15:45",s:"sata",title:"Puolueiden nuorisopuheenjohtajat lavalla",who:"Mari Haavisto, Emma Isoherranen, Maria Saita, Binga Tupamäki, Heta Uhtio, Milla Veteläinen, Liina Taussi, Toni Haakila Costa, Iina Ilmarinen, Julia Väänänen"},
+{d:"ke",t:"16:00–16:45",s:"sata",title:"AI is here to stay: how media and politics will change in the next few years",who:"Schibsted · Jaakko Loikkanen, Victorina Demirel, Kalle Silfverberg, Maggie Keskinen"},
+{d:"ke",t:"17:00–17:45",s:"sata",title:"Mainettaan parempi työelämä – miten varmistamme kestävän menestyksen?",who:"Hyvän työn foorumi · Jaakko Sahimaa, Sami Råman, Pauli Forma, Laura Ämmälä, Mika Keeninen, Tiina Vanala, Essi Knuutila, Ilse Rauhaniemi"},
+
+{d:"ke",t:"10:00–10:15",s:"satakunta",title:"Tältä suomalainen ruokakauppa näyttää turistin silmin",who:"Ruokapäivä · Baba Lybeck, H.E. Jakob Nymann-Lindegren"},
+{d:"ke",t:"10:15–11:00",s:"satakunta",title:"Menestysruoan salainen ainesosa",who:"Ruokapäivä · Baba Lybeck, Anna-Kaisa Auvinen, Heli Anttila, Risto Lahti, Noora Pöyhönen, Juha Nieminen"},
+{d:"ke",t:"11:00–11:50",s:"satakunta",title:"Mitä kerromme maailmalle suomalaisesta ruuasta?",who:"Ruokapäivä · Baba Lybeck, Loviisa ja Elli, Katariina Vesterinen, Satu Kalliokulju, Anni-Mari Syväniemi, Jarna Hyvönen"},
+{d:"ke",t:"12:00–12:35",s:"satakunta",title:"Kansallistunteita ja tuoksuja – mihin mielleyhtymät ruoasta vievät poliitikkoja?",who:"Ruokapäivä · Baba Lybeck, Joona Räsänen, Mia Laiho, Mari Holopainen, Janne Jukkola"},
+{d:"ke",t:"12:35–13:15",s:"satakunta",title:"Ostoslistalla onnellinen ruoka – mitä se on?",who:"Ruokapäivä · Baba Lybeck, Mari Sandell, Päivi Nerg, Loviisa ja Elli, Janne Jukkola"},
+{d:"ke",t:"13:15–13:45",s:"satakunta",title:"Ministerin haastattelu: miten ruokavienti tuplataan?",who:"Ruokapäivä · Baba Lybeck, Ville Tavio"},
+{d:"ke",t:"14:00–14:45",s:"satakunta",title:"Apteekeista apua tarvitsevalle ja lääkkeet sotekuormitukseen",who:"Suomen Apteekkariliitto · Baba Lybeck, Pinja Perholehto, Pihla Keto-Huovinen, Liina-Kaisa Tynkkynen"},
+{d:"ke",t:"15:00–15:45",s:"satakunta",title:"Satakunnan sijainti on Suomen paras",who:"Satakuntaliitto · Jussi-Pekka Rantanen, Herkko Plit, Minna Keinänen-Toivola, Petteri Kurkinen, Ulla Kommeri, Matias Marttinen, Lauri Inna, Kristiina Salonen"},
+{d:"ke",t:"16:00–16:45",s:"satakunta",title:"Pikavoittoja vai pitkää linjaa? Rehellistä puhetta työelämän haasteista",who:"SAK · Riitta Väkeväinen, Jarkko Eloranta, Minna Helle, Minja Koskela, Ville Valkonen"},
+{d:"ke",t:"17:00–17:45",s:"satakunta",title:"Kotimainen kasvurahoitus vauhdittaa talouskasvua",who:"Suomen Teollisuussijoitus & Nasdaq Helsinki · Jasmin Hamid, Henrik Husman, Pia Santavirta, Mårten Mickos, Jonna Ryhänen, Antti Lindtman"},
+{d:"ke",t:"22:00–00:00",s:"satakunta",title:"MM-futiksen kisakatsomo: Sveitsi – Kanada",who:"Veikkaus, Satakunnan Osuuskauppa, MTV"},
+
+{d:"ke",t:"10:00–18:00",s:"muu",title:"Lasten oma MiniParlamentti ja Keksijätyöpajat",who:"Samsung ja Tiedekoulu · Eteläranta"},
+{d:"ke",t:"19:00–20:00",s:"muu",title:"Piispojen iltahetki",who:"Suomen ev.lut. kirkko · Mari Leppänen, Milla Madetoja · Keski-Porin kirkko"},
+{d:"ke",t:"20:00–21:45",s:"muu",title:"Hop!Fest",who:"hopfest.fi"},
+{d:"ke",t:"21:00–23:59",s:"muu",title:"Haistakaa paska koko valtiovalta! – poliittisten laulujen ilta",who:"Manifesto & Musiikkituottajat IFPI Finland · Irina, Punatähdet, Punainen Kukko"},
+
+// ===================== TORSTAI 25.6. =====================
+{d:"to",t:"06:30–09:30",s:"raati",title:"Huomenta Suomi",who:"MTV Uutiset"},
+{d:"to",t:"10:00–10:45",s:"raati",title:"Merkityksellisin kesätyö – SuomiAreenan kesätyöntekijöiden oma lavaohjelma!",who:"SuomiAreena, 4H, Accenture, Erätauko-säätiö"},
+{d:"to",t:"11:00–11:45",s:"raati",title:"Puoluesihteerien keskustelu",who:"SuomiAreena · Petja Pelli, Maggie Keskinen, Mikkel Näkkäläjärvi, Antti Siika-Aho, Harri Vuorenpää, Mikko Rekimies, Fredrik Guseff, Petteri Redsven"},
+{d:"to",t:"12:00–14:00",s:"raati",title:"SuomiAreena 20 vuotta – kaikille avoimet syntymäpäiväjuhlat",who:"SuomiAreena · Kirsi Alm-Siira, Merja Ylä-Anttila, Tarja Halonen, Matti Vanhanen, Heidi Hautala, Taru Tujunen, Marleena Pelli, Joakim Vigelius, Akseli Tiitta, Noora Saksa, Roosa Grönberg, Mikko Martikkala, Anna Rosaliina Kauno"},
+{d:"to",t:"14:00–14:45",s:"raati",title:"Päätoimittajien keskustelu",who:"SuomiAreena · Petja Pelli, Tomi Lähdeniemi, Kalle Silfverberg, Minna Holopainen, Riina Nevalainen, Tomi Einonen"},
+{d:"to",t:"15:00–15:45",s:"raati",title:"Näin nuorten tulevaisuususko korjataan",who:"SuomiAreena · Alec Neihum, Mika Poutala, Saara-Sofia Sirén, Aada Kanto, Akseli Tiitta, Maria Markkula, Roosa Grönberg"},
+{d:"to",t:"16:00–16:45",s:"raati",title:"Kultaleijonat SuomiAreenalla",who:"MTV"},
+{d:"to",t:"17:00–17:45",s:"raati",title:"Where do we put our trust?",who:"Suomen ev.lut. kirkko · Jen Nagel, Tapio Luoma"},
+{d:"to",t:"18:00–19:00",s:"raati",title:"SuomiAreena esittää: Justin Trudeau",who:"SuomiAreena · Jaakko Loikkanen, Justin Trudeau"},
+{d:"to",t:"21:00–22:00",s:"raati",title:"SuomiAreena tänään -makasiinilähetys",who:"MTV · Antonia Berg, Leo Jaakkonen"},
+
+{d:"to",t:"10:00–10:45",s:"kaup",title:"Suomi, oivalla mahdollisuutesi! Miten nousemme kasvun ja vaurastumisen tielle?",who:"Danske Bank · Eeva Kalli, Emilia Kullas, Jussi Kärki, Jens Wiklund"},
+{d:"to",t:"11:00–12:45",s:"kaup",title:"Suuri luvituskeskustelu",who:"Neova · Katri Makkonen, Heidi Hautala, Ulla Heinonen, Noora Fagerström, Lauri Inna, Jukka Leskelä, Piia Elo, Aleksi Randell, Nasima Razmyar, Markus Tykkyläinen, Pentti Vihanto"},
+{d:"to",t:"13:00–13:45",s:"kaup",title:"Koulutus takaa Suomen kasvun",who:"Koulupäivä · OAJ ym. · Ville Blåfield, Markus Lohi, Ville Valkonen, Joona Räsänen, Inka Hopsu, Hanna Virtanen, Katarina Murto"},
+{d:"to",t:"14:00–14:45",s:"kaup",title:"Katoavat kansalaistaidot – miten pelastamme kyvyn lukea, ymmärtää ja ajatella?",who:"Koulupäivä · OAJ ym. · Ville Blåfield, Leea Lakka, Nasima Razmyar, Maaret Castren, Juha Itkonen"},
+{d:"to",t:"15:00–15:45",s:"kaup",title:"Koulutus Suomen tulevaisuuden rakentajana",who:"Koulupäivä · OAJ ym. · Ville Blåfield, Katarina Murto, Pia Hiltunen, Hilkka Kemppi, Pihla Keto-Huovinen"},
+{d:"to",t:"16:00–16:45",s:"kaup",title:"Amikset vie meidät avaruuteen",who:"SuomiAreena · Ville Blåfield, Pia Lohikoski, Maria Mäkynen, Helena Maijanen, Frank Martela"},
+{d:"to",t:"17:00–17:45",s:"kaup",title:"Mitä Suomessa saa tutkia? Luotetaanko tutkittuun tietoon?",who:"Suomen Akatemia, Sivista, UNIFI · Maria Nykänen, Floora Ruokonen, Reetta Räty, Matias Mäkynen, Johanna Vuorelma, Jenni Järvelä, Kaarlo Hildén"},
+
+{d:"to",t:"10:00–10:45",s:"kirkko",title:"Valtioiden kehitysapu vähenee – ratkaisevatko yritykset lasten tulevaisuuden suunnan?",who:"Suomen UNICEF · Heidi Laaksonen, Jyrki Vainionpää, Annina Tanhuanpää, Hiski Haukkala, Kati Ihamäki, Elina Warsta"},
+{d:"to",t:"11:00–11:45",s:"kirkko",title:"Suomalainen, ruotsalainen ja porilainen ryhtyivät sijoittajaksi – katso kuinka kävi",who:"Euroclear · Merja Mähkä, Suvi Tyni, Jasmin Hamid, Ville Valkonen, Valtteri Väisänen"},
+{d:"to",t:"12:00–12:45",s:"kirkko",title:"Do global investors still trust Finland?",who:"Amcham Finland · Alexandra Pasternak-Jackson, Nina Ekholm-Wenberg, Teemu Vidgren, Casper Herler, Rosa Thurman"},
+{d:"to",t:"13:00–13:45",s:"kirkko",title:"Terveydenhuollon hyvät ja huonot uutiset",who:"CGI, Pihlajalinna & Novo Nordisk · Jaakko Loikkanen, Maaret Castrén, Matias Mäkynen, Saara Hyrkkö, Mikko Heikkilä, Sari Riihijärvi, Petra Tirkkonen"},
+{d:"to",t:"14:00–15:45",s:"kirkko",title:"Kaikki mitä sinun tarvitsee tietää tekoälystä ja vähän lisää",who:"Siili · Baba Lybeck, Inka Hopsu, Jouni Ovaska, Frank Martela, Tommi Pajala, Tomi Einonen, Riina Nevalainen, Arto Satonen, Tuomo Alasoini, Taru Salo, Maria Mäkynen"},
+{d:"to",t:"16:00–16:45",s:"kirkko",title:"Tekoäly johtajana – miten rakennetaan luottamusta ja hyvinvointia?",who:"Haaga-Helia · Saara Hassinen, Ulla Broms, Atte Jääskeläinen, Anna Lahtinen, Kaius Niemi, Mikael Nylund, Jens Wiklund"},
+{d:"to",t:"17:00–17:45",s:"kirkko",title:"Tekoäly ja eduskuntavaalit 2027: mihin menet, Suomi?",who:"AIdemoc · Pauli Waroma, Olli-Pekka Rissanen, Anna-Mari Wallenberg, Miapetra Kumpula-Natri"},
+
+{d:"to",t:"08:45–09:45",s:"pavi",title:"Tiedeaamu: kamppailu maailman suunnasta",who:"Helsingin yliopisto · Ville Blåfield, Juhana Aunesluoma, Annastiina Kallius"},
+{d:"to",t:"10:00–10:30",s:"pavi",title:"Emma Thompson, Jason Segel ja Suomikuvan rakentajat",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Hanna Salonen, Laura Sutinen, Kristiina Hietasaari"},
+{d:"to",t:"10:30–11:00",s:"pavi",title:"Työministerin haastattelu: näin matkailu voi ratkaista nuorten kesätyökriisin",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Matias Marttinen"},
+{d:"to",t:"11:00–11:45",s:"pavi",title:"Tällaista työelämää matkailu tuottaa",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Annika Rönni-Sällinen, Johanna Väätäinen, Minna Tuorila, Timo Saranpää, Pinja Perholehto"},
+{d:"to",t:"12:00–12:45",s:"pavi",title:"Suomimatkailun uusi kärki: Helsinki, saaristo, Itä-Suomi vai?",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Lumia Ankkuri, Marko Alander, Minna Tuorila, Kristiina Hietasaari"},
+{d:"to",t:"13:00–13:15",s:"pavi",title:"10 places not to visit in Finland – näin itse kirjoitamme matkailusta",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Tomi Lähdeniemi, Antti Kokkonen"},
+{d:"to",t:"13:15–13:55",s:"pavi",title:"Coolcationeista hushpitalityyn – millainen merkitys vastuullisuustrendeillä on?",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Jessica Virtanen, Mervi Toivonen, Aino Huilaja, Piia Elo"},
+{d:"to",t:"14:00–14:45",s:"pavi",title:"Tynnyrillinen rahaa vai Guggenheim? Puoluerajat ylittävää matkailunedistämistä",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Noora Fagerström, Sara Seppänen, Eeva Kalli, Atte Harjanne"},
+{d:"to",t:"15:00–15:45",s:"pavi",title:"Voitetaan sauna takaisin ja monistetaan joulupukki joka kuntaan",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Heli Mäki-Fränti, Anna Rosaliina Kauno, Meira Pappi, Juha Itkonen"},
+{d:"to",t:"16:00–16:45",s:"pavi",title:"Kannattaako Suomen tavoitella olympialaisia?",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Mika Poutala, Noora Saksa, Marleena Valtasola, Ari Tammivaara, Lumia Ankkuri"},
+{d:"to",t:"17:00–17:45",s:"pavi",title:"Kyllä kansa tietää! – hallitus vastaan oppositio -matkailuvisa",who:"Matkailupäivä · Shahin Doagu, Maria Nykänen, Mari Holopainen, Noora Fagerström, Mikko Ollikainen, Jani Kokko"},
+
+{d:"to",t:"10:00–10:45",s:"puuvilla",title:"Näkymätön teknologia luo turvallisuutta yhteiskuntaan",who:"Schneider Electric Finland · Kirsi Alm-Siira, Jussi Eho, Petri Kauppinen, Mika Kulmala"},
+{d:"to",t:"11:00–11:45",s:"puuvilla",title:"Ei se siitä! – onko käsillä menetetyin sukupolvi?",who:"Into, SAKKI, SAMOK · Taina Silkkola, Jessi Jokelainen, Joakim Vigelius, Helena Maijanen, Kaisla Kanerva, Henry Saarinen"},
+{d:"to",t:"12:00–12:45",s:"puuvilla",title:"Onko epäily uusi normaali? Miten media, politiikka ja ihmismieli muokkaavat käsityksiämme",who:"Suomalainen Tiedeakatemia · Pekka Aula, Juhana Aunesluoma, Katri Saarikivi, Laura Saarikoski"},
+{d:"to",t:"13:00–13:45",s:"puuvilla",title:"Väki vähenee – päättyvätkö pidot? Nuorten luottamus ratkaisee Suomen suunnan",who:"DEMOGRAPHY, YOUNG (STN) & Itla · Tuija Siltamäki, Mika Poutala, Pinja Perholehto, Cevor Tikerpuu, Adile Sevimli"},
+{d:"to",t:"14:00–14:45",s:"puuvilla",title:"Noitavainoista somevihaan – mistä vihapuheemme kumpuaa?",who:"Turun yliopisto · Nuppu Stenros, Reima Välimäki, Jani Sinokki, Jasmin Hannonen"},
+{d:"to",t:"15:00–15:45",s:"puuvilla",title:"Huoltovarmuus alkaa lautaselta: ruoka osana kokonaisturvallisuutta",who:"Compass Group Suomi · Jussi Eronen, Hannu Rahnasto, Maarit Virkkala, Kristiina Kariniemi-Örmälä, Mirva Ojala, Pinja Perholehto"},
+{d:"to",t:"16:00–16:45",s:"puuvilla",title:"Koukutettu yhteiskunta – mitä dopamiinitalous tekee luottamukselle?",who:"A-klinikkasäätiö · Nuppu Stenros, Hannu Jouhki, Timo Soini, Hanna Saari, Ina Mikkola"},
+{d:"to",t:"17:00–17:45",s:"puuvilla",title:"Ammatillinen tohtoritutkinto – Suomen uusi kasvumoottori?",who:"Ammattikorkeakoulujen työryhmä · Anna Ståhle, Hilkka Kemppi, Eero Pukkila, Kati Komulainen, Helena Maijanen"},
+
+{d:"to",t:"10:00–10:30",s:"ranta",title:"Luottamus soteen on luottamusta Suomeen",who:"Sotepäivä · Alec Neihum, Liina-Kaisa Tynkkynen, Veli-Mikko Niemi, Frank Martela"},
+{d:"to",t:"10:30–11:45",s:"ranta",title:"Ministereiden haastattelutunti ja kuuma sote-paneeli",who:"Sotepäivä · Alec Neihum, Wille Rydman, Matias Mäkynen, Eeva Kalli"},
+{d:"to",t:"12:00–12:30",s:"ranta",title:"Koirat haukkuu – hyvinvointialueiden karavaani liikkuu",who:"Sotepäivä · Alec Neihum, Olli Naukkarinen, Petri Virolainen, Karoliina Tala, Miia Turpeinen, Minna Korkiakoski-Västi, Piia Vuorela"},
+{d:"to",t:"12:45–13:30",s:"ranta",title:"Tehdään sotea tarpeettomaksi",who:"Sotepäivä · Alec Neihum, Elina Juntunen, Liisa-Maria Voipio-Pulkki, Elina Palola, Silja Kosola"},
+{d:"to",t:"13:30–13:50",s:"ranta",title:"Tärkein niistä on toivo",who:"Sotepäivä · Alec Neihum, Päivi Hietanen (arkkiatri)"},
+{d:"to",t:"14:00–14:45",s:"ranta",title:"Kun miljardi-investointi koputtaa kunnan oveen – mitä tapahtuu?",who:"Huomisen Länsi-Uusimaa & Uudenmaan liitto · Kirsi Alm-Siira, Antti Harjuoja, Tuija Telén, Henrik Wickström, Urs Pennanen, Atte Jääskeläinen"},
+{d:"to",t:"15:00–15:45",s:"ranta",title:"Oi maamme, Suomi, pääomien nälkämaa",who:"A. Ahlström Oy · Jyrki Vainionpää, Alexander Ehrnrooth, Mårten Mickos, Peter Seligson, Maija Strandberg"},
+{d:"to",t:"16:00–16:45",s:"ranta",title:"Suomesta uuden puolustuksen suurvalta?",who:"Business Finland · Jaakko Loikkanen, Kirsi Kokko, Lassi Noponen, Patrik Gayer"},
+{d:"to",t:"17:00–17:45",s:"ranta",title:"Satakunnan kansanedustajat lavalla",who:"Satakuntaliitto · Antti Laakso, Petri Huru, Juha Viitala, Jari Koskela, Matias Marttinen, Eeva Kalli, Laura Huhtasaari, Krista Kiuru, Mari Kaunistola"},
+{d:"to",t:"20:00–20:30",s:"ranta",title:"Positiivisin porilainen 2026 -julkistus",who:"Porin Nuorkauppakamari, Satakunnan Viikko, Radio Pori · Veera Väkiparta"},
+{d:"to",t:"20:30–22:00",s:"ranta",title:"Elämäni kirja",who:"Sanasto, SKY, Kirjakauppaliitto · Katja Ståhl, Kirsi Alm-Siira, Juha Itkonen, Eeva Kalli, Maria Pere, Sami Sykkö, Miapetra Kumpula-Natri"},
+{d:"to",t:"22:00–23:00",s:"ranta",title:"Krista Kiuru -roast",who:"Roast Company · Antto Terras"},
+
+{d:"to",t:"10:00–10:45",s:"sata",title:"Jäätä murtamassa – miksi toiselle alueelle investoidaan ja toinen jää nuolemaan näppejään",who:"Sata Shipbuilding & Satakunnan kauppakamari · Peter Nyman, Niko Suomela, Minna Nore"},
+{d:"to",t:"11:00–11:45",s:"sata",title:"Google & Fortum: väärin investoitu! Mikä keskustelussa datakeskuksista menee pieleen?",who:"Google ja Fortum · Peter Nyman, Urs Pennanen, Mika Tuuliainen, Outi Mäkelä, Joona Räsänen"},
+{d:"to",t:"12:00–12:45",s:"sata",title:"Fingrid: hyvät, pahat ja rumat investoinnit – kuka saa sähköverkon ensin?",who:"Fingrid · Peter Nyman, Asta Sihvonen-Punkka, Miapetra Kumpula-Natri, Erik Trast, Outi Mäkelä"},
+{d:"to",t:"13:00–13:45",s:"sata",title:"Isäntä vai renki – minkä roolin Suomi valitsee merituulivoima-alalla?",who:"Porin & Raahen kaupungit, satamat · Peter Nyman, Miapetra Kumpula-Natri, Eeva Kalli, Lauri Kilkku, Seppo Vehkaoja, Matias Marttinen"},
+{d:"to",t:"14:00–14:45",s:"sata",title:"Hyvinvointivaltion mahdollistajat, osa 1",who:"DigiFinland, Luotea, Vivicta · Peter Nyman, Mirva Antila, Antti Niitynpää"},
+{d:"to",t:"15:00–15:45",s:"sata",title:"Hyvinvointivaltion mahdollistajat, osa 2",who:"Touhula-päiväkodit, ArvoTerveys · Peter Nyman, Kaisa Ilola, Martti Kiuru"},
+{d:"to",t:"16:00–16:45",s:"sata",title:"Suomalaiset yritykset kaupan – kuka ostaa ja millä hinnalla?",who:"Miika Hagqvist, Riikka Kouhi, Thomas Landell, Anne Horttanainen"},
+{d:"to",t:"17:00–17:45",s:"sata",title:"Suomi ÄREENÄ",who:"Tekir · Harri Saukkomaa, Lasse Lehtonen, Pekka Perä, Liisa Keltikangas-Järvinen, Jasmin Hamid, Fatim Diarra"},
+
+{d:"to",t:"10:00–10:45",s:"satakunta",title:"Saaristomeren ja Selkämeren pelastussuunnitelma Horisontti 2035",who:"Horisontti 2035 · Tomi Einonen, Teija Kirkkala, Kalervo Väänänen, Kari Veijonen, Kristiina Salonen, Jyri Arponen, Piia Elo, Lauri Inna, Esko Poikela, Simo Palokangas, Ilkka Horelli"},
+{d:"to",t:"11:00–11:45",s:"satakunta",title:"Mikä tätä palloa vaivaa? Pyöriikö liikunnan ja urheilun tasa-arvo tuloksettomana?",who:"LiiKe · Tero Karhu, Iina Soiri, Maiju Ruotsalainen, Ari Koivu"},
+{d:"to",t:"12:00–12:45",s:"satakunta",title:"Politiikan jälkilöylyt: Politica non grata – vaietut vaaliteemat",who:"Politiikan jälkilöylyt -podcast · Niilo Toivonen, Ville Valkonen, Eveliina Heinäluoma, Jouni Ovaska, Fatim Diarra"},
+{d:"to",t:"13:00–13:45",s:"satakunta",title:"Varusmiespalveluksen rooli luottamusta rakentavana instituutiona",who:"Varusmiesliitto · Riitta Väkeväinen, Miko Bergbom, Mats Uotila"},
+{d:"to",t:"14:00–14:45",s:"satakunta",title:"Valoa yössä – lähteekö Suomi sittenkin liikkeelle?",who:"FC Inter Turku / InterAction · Tero Karhu, Annukka Siltakorpi, Jani Meriläinen, Mika Poutala, Hannu Rusama, Sari Kivimäki"},
+{d:"to",t:"15:00–15:45",s:"satakunta",title:"Ei itkua markkinoilla – siirretään talouden jalka kaasulle",who:"Finnvera · Sami Sykkö, Juuso Heinilä, Harri Vilkuna, Terhi-Anna Wilska, Mauri Kotamäki, Sofia Vikman, Taina Susiluoto"},
+{d:"to",t:"16:00–16:45",s:"satakunta",title:"Työelämän yhteinen suunta löytyy dialogissa – luottamus kantaa muutoksessa",who:"Akavan Erityisalat · Baba Lybeck, Piia Lääveri, Pia-Maria Jokipii, Katariina Mäkelä, Niina Malm, Mikael Palola"},
+{d:"to",t:"17:00–17:45",s:"satakunta",title:"Luottamus ja laadukas vuoropuhelu työyhteisöjen voimavarana",who:"Teknologiateollisuus, Teollisuusliitto, Pro, YTN · Paula Varpomaa, Jenni Lakso, Riku Aalto, Ville-Veikko Rantamaula, Jarkko Ruohoniemi, Niko Simola"},
+{d:"to",t:"23:00–01:00",s:"satakunta",title:"MM-futiksen kisakatsomo: Ecuador – Saksa",who:"Veikkaus, Satakunnan Osuuskauppa, MTV"},
+
+{d:"to",t:"10:00–18:00",s:"muu",title:"Lasten oma MiniParlamentti ja Keksijätyöpajat",who:"Samsung ja Tiedekoulu · Eteläranta"},
+{d:"to",t:"12:00–14:00",s:"muu",title:"Jalkapalloturnaus – kuumia nimiä ja kuumia tunteita",who:"FC Jazz · Porin urheilukeskuksen tekonurmi"},
+{d:"to",t:"13:00–15:00",s:"muu",title:"Politiikkaradion debatit",who:"Yle"},
+{d:"to",t:"19:00–20:00",s:"muu",title:"Piispojen iltahetki",who:"Suomen ev.lut. kirkko · Matti Repo, Lauri Inna, Pauliina Pikka · Keski-Porin kirkko"},
+
+// ===================== PERJANTAI 26.6. =====================
+{d:"pe",t:"06:30–09:30",s:"raati",title:"Huomenta Suomi",who:"MTV Uutiset"},
+{d:"pe",t:"10:00–10:45",s:"raati",title:"Euroopan turvallinen tulevaisuus – millainen seuraavan hallituksen EU-linjan tulisi olla?",who:"Eurooppalainen Suomi ym. · Alec Neihum, Eero Heinäluoma, Pieta Päivinen, Kimmo Elo, Alviina Alametsä"},
+{d:"pe",t:"11:00–11:45",s:"raati",title:"Meppien kesätervehdys: mikä on rahakuori ja mitä se Suomelle tarkoittaa?",who:"SuomiAreena · Alec Neihum, Eero Heinäluoma, Sirpa Pietikäinen"},
+{d:"pe",t:"12:00–12:45",s:"raati",title:"Vaalijärjestelmät ja niihin vaikuttaminen",who:"Alec Neihum, Endre Szabó, Christa Carpelan, Aaron Michelin"},
+{d:"pe",t:"13:00–13:30",s:"raati",title:"Pori Space Labin ja satelliittimission esittely",who:"Suuri avaruuspäivä"},
+{d:"pe",t:"14:00–14:30",s:"raati",title:"Satelliitin laukaisu Raatihuoneenpuistosta – avaruusteknologia muuttaa maailmaa",who:"Suuri avaruuspäivä"},
+{d:"pe",t:"15:00–15:30",s:"raati",title:"Keynote Heli Greus: RAMSES-missio – matka Apophis-asteroidille",who:"Suuri avaruuspäivä · Heli Greus"},
+{d:"pe",t:"15:30–16:00",s:"raati",title:"Kysymyksiä yleisöltä, lennonjohdon kommentit ja katse tulevaisuuteen",who:"Suuri avaruuspäivä · Jari Mäkinen, Jaan Praks, Heidi Kuusniemi, Heli Greus, Kimmo Nieminen, Lauri Inna, Rami Vainio ym."},
+
+{d:"pe",t:"10:00–10:45",s:"kaup",title:"Hei Suomi – onko vetoa ja pitoa?",who:"Suomen Setlementtiliitto · Nina Malmberg, Heidi Multanen, Jani Sinokki, Inka Hopsu, Eija Kiviranta, Antti Pikkarainen, Eleonoora Kauhanen"},
+{d:"pe",t:"11:00–11:45",s:"kaup",title:"Työllisyyden ja ammattiosaamisen merkitys kriittisillä toimialoilla – ammattitaito on luottamusta",who:"Caverion Suomi · Mikko Kuustonen, Anne Paasikari, Mirja Hannula, Timo Kiiveri, Mikko Mursula, Nikke Salonen"},
+{d:"pe",t:"12:00–12:45",s:"kaup",title:"Vapautetaan lapset – luottamus, liike ja leikkivä lapsuus",who:"Reima · Niklas Kaskeala, Erika Turunen, Petteri Kilpinen, Nasima Razmyar, Heikki Lempinen"},
+{d:"pe",t:"13:00–13:45",s:"kaup",title:"Mistä syntyy nuorten luottamus tulevaisuuteen? – nuorisopsykiatrian näkökulmat",who:"Suomen nuorisopsykiatrinen yhdistys · Joonas Pesonen, Hanna Kakkonen, Elina Santti, Meri Larivaara, Ville Väyrynen, Julia Sangervo"},
+{d:"pe",t:"14:00–14:45",s:"kaup",title:"Nuorten tulevaisuususko – pyydämmekö suoritusta, joka on mahdoton?",who:"Valo-Valmennusyhdistys, Porin Ohjaamo, Rauman kaupunki · Rami Koivula, Niina Junttila, Satu Saarinen, Hanna-Riikka Vesterholm, Kimmo Kumlander"},
+{d:"pe",t:"15:00–15:45",s:"kaup",title:"The trust deficit: who pays the price when the systems fail?",who:"International Professionals Finland · Matthew Bowen, Tiina-Maija Paloranta, Mona Elo, Nick Walters, Violeta Ivanova"},
+
+{d:"pe",t:"09:00–10:00",s:"kirkko",title:"SuomiAreenan kunnollinen aamu: liikettä lantioon, buustia pakaraan!",who:"APK-maratoonarit"},
+{d:"pe",t:"10:00–10:45",s:"kirkko",title:"Seitsemän lupausta koulusta – voiko näihin luottaa?",who:"JYU.Edu, EDUCA · Katja Ståhl, Katri Kalske, Marja-Kristiina Lerkkanen, Aapo Nikula, Arno Kotro"},
+{d:"pe",t:"11:00–11:45",s:"kirkko",title:"Tuulta päin reksit! Kurssi kohti kestävää koulua",who:"Komentosilta-hanke · Kia Partanen, Jussi Tomberg, Riitta-Mari Punkki-Heikkinen, Risto Hietala, Mona-Anitta Riihimäki, Heli Laaksonen"},
+{d:"pe",t:"12:00–12:45",s:"kirkko",title:"Menetämmekö sukupolven, joka ei enää luota tulevaisuuteensa?",who:"Live-säätiö · Leena Hallamaa, Alviina Alametsä, Niina Malm, Marja Pajulahti, Noora Fagerström"},
+{d:"pe",t:"13:00–13:45",s:"kirkko",title:"Pitkäikäistyvä Suomi, luottamus ja toivo sukupolvien välillä",who:"Miina Sillanpään Säätiö, Väestöliitto · Minna Oulasmaa, Riitta Särkelä, Pihla Keto-Huovinen, Kari Mäkinen, Elina Pekkarinen, Robert Sundman, Veera Paananen"},
+{d:"pe",t:"14:00–14:45",s:"kirkko",title:"Kuka kantaa vastuun, kun rahapelimarkkina avautuu?",who:"Suomalainen rahapeliyhdistys · Minna Ripatti, Jari Vähänen, Janne Nikkinen, Laura Liehu, Taina Grech"},
+{d:"pe",t:"15:00–15:45",s:"kirkko",title:"Luottamusta rakentamassa: turvallisuus, kuulumisen tunne ja yhteistyö",who:"Suomen Pakolaisapu · Ahmed Mesaedy, Jari Taponen, Annika Sandlund, Liisi Rwambiwa"},
+
+{d:"pe",t:"10:00–10:45",s:"pavi",title:"Lämpö, jäte ja huoltovarmuus – kiertotalouden rooli energiajärjestelmässä",who:"NG Nordic · Jaakko Loikkanen, Kalle Saarimaa, Timo Heinonen, Oras Tynkkynen, Jaakko Tuomainen, Mia Nores"},
+{d:"pe",t:"11:00–11:45",s:"pavi",title:"Yritykset luottamuksen rakentajina yhteiskunnassa",who:"Vastuu Group · Netta Paavoseppä, Tarja Anunti, Pekka Vanne, Markku Lahtinen, Antti Turunen, Kasper Sass"},
+{d:"pe",t:"12:00–12:45",s:"pavi",title:"Uusiutuvan liikenteen murrokselle vauhtia",who:"Bioenergia, Suomen Biokierto ja Biokaasu · Pertti Salovaara, Hanna Maula, Leena Helminen, Timo Heinonen"},
+{d:"pe",t:"13:00–13:45",s:"pavi",title:"Tekoälyn hyvät, pahat ja rumat",who:"Haaga-Helia · Susanna Niinistö-Sivuranta, Marko Aalto, Niklas Bergström, Anna Lahtinen, Mari Leppänen, Maria Löfgren, Eemil Saari"},
+{d:"pe",t:"14:00–14:45",s:"pavi",title:"Luottamus sodan aikana – ihmisoikeudet, turvallisuus ja Euroopan vastuu",who:"Suomen venäjänkielisten demokraattinen yhteisö · Katalina Kivinen, Irina Vesikko, Anastasia Shevchenko, Valentina Shapirko, Kostyantin Davydenko"},
+{d:"pe",t:"15:00–15:45",s:"pavi",title:"Nuori Kulttuuri Talks: nuorten usko tulevaisuuteen horjuu – mikä on kulttuuriharrastamisen rooli?",who:"Kulttuurihyvinvointipooli · Sohvi Vanhatalo, Sandra Strömberg, Pia Lohikoski, Daniel Korhonen, Joonas Saarela, Johannes Hattunen, Johanna Vuolasto"},
+
+{d:"pe",t:"10:00–10:45",s:"puuvilla",title:"Kova turvallisuus ei riitä – fokus inhimilliseen turvallisuuteen",who:"Plan International Suomi, WISE, Helena Ranta Forum · Riitta Väkeväinen, Helena Ranta, Olli Ruohomäki, Camilla Ojala, Nasima Razmyar"},
+{d:"pe",t:"11:00–11:45",s:"puuvilla",title:"Lääketiede voi olla vaurauden Sampo – tai hukattu mahdollisuus",who:"Turun yliopisto & Åbo Akademi, InFLAMES · Henry Tikkanen, Outi Vaarala, Aki Lindén, Sirpa Jalkanen"},
+{d:"pe",t:"12:00–12:45",s:"puuvilla",title:"Suomen kasvu syntyy fotoniikasta – tehdään se näkyväksi!",who:"PREIN, Photonics Finland · Shahin Doagu, Jyrki Saarinen, Kari Rönkä, Jarkko Antila, Ville Voipio"},
+{d:"pe",t:"13:00–13:45",s:"puuvilla",title:"Voiko ruokaketjuun luottaa?",who:"Luomuinstituutti & Pro Luomu · Reetta Rönkä, Nasima Razmyar, Jyrki Niemi, Juha-Petri Jokinen"},
+{d:"pe",t:"14:00–14:45",s:"puuvilla",title:"Kohtaaminen, oikea-aikainen tuki ja rinnallakulkijuus luottamusta rakentamassa",who:"Lasten ja nuorten keskus, SOS-Lapsikylä · Urpo Uusitalo, Miika Niemelä, Elina Palola, Piia Savolainen, Kari Matti Ylinen"},
+{d:"pe",t:"15:00–15:45",s:"puuvilla",title:"Lapsen syöpä haastaa hyvinvointivaltion",who:"Sylva · Riitta Väkeväinen, Antti Karjalainen, Annastiina Hedman, Riikka-Leena Leskelä, Jacob Friis"},
+
+{d:"pe",t:"10:00–10:45",s:"ranta",title:"Arktinen tiede, taide ja opiskelu nyt: miksi katseet kääntyvät Lappiin?",who:"Lapin yliopisto · Roope Rantala, Inari Turkia, Sari Lindblom, Jani Wathén, Piia Björn"},
+{d:"pe",t:"11:00–11:45",s:"ranta",title:"Kansainvälinen kilpailu vihreän siirtymän investoinneista ratkaistaan keskisuurissa kaupungeissa!",who:"Kasvukaupunkiverkosto · Markku Rimpelä, Jussi Virsunen, Janne Antikainen, Katja Palonen"},
+{d:"pe",t:"12:00–12:45",s:"ranta",title:"Kaduilta ruuduille – miten suojelemme lapsia ja nuoria verkossa tapahtuvalta rikollisrekrytoinnilta?",who:"Validia · Kirsi Alm-Siira, Tarmo Pekola, Toni Nyman, Ilkka Koskimäki, Mari Kaunistola"},
+{d:"pe",t:"13:00–13:45",s:"ranta",title:"Me vastaan he – jakautunut Suomi vai yhteinen luottamus?",who:"Kuopion kaupunki · Kirsi Soininen, Annukka Ylivaara, Teuvo Arolainen, Joel Sunabacka, Pia Westman, Pia Viklund, Maisa Mäki"},
+{d:"pe",t:"14:00–14:45",s:"ranta",title:"Kaupunkien kulttuuri- ja liikuntatilat peruskorjausiässä – voiko julkinen rakentaminen edistää elinvoimaa?",who:"Porin kaupunki · Kaisa Löfgren, Mari Aholainen, Katriina Heljakka, Katja Leppäkoski, Esa Kohtamäki, Seriina Posio"},
+{d:"pe",t:"15:00–15:45",s:"ranta",title:"Maanpuolustusnaiset: miten luottamus syntyy? Naiset kokonaisturvallisuuden tekijöinä",who:"Maanpuolustusnaisten Liitto · Satu Virtanen, Teija Sederholm, Mirva Ojala, Antti Lehtisalo, Shahin Doagu"},
+
+{d:"pe",t:"10:00–10:45",s:"sata",title:"Näin asioiden hoitaminen helpottuu – digimuutoskin tarvitsee ihmistä",who:"Digi- ja väestötietovirasto · Joonas Aitonurmi, Anssi Ahlberg, Rosa Arola, Annette Hotari"},
+{d:"pe",t:"11:00–11:45",s:"sata",title:"Miten vahvistaa turvallisuutta ja kansantaloutta yhdessä – ei toisiaan vastaan",who:"Porin kaupunki · Tomi Lähdeniemi, Lauri Inna, Jaana Isotalo, Ari Tolonen"},
+{d:"pe",t:"12:00–12:45",s:"sata",title:"Me pidämme valot päällä",who:"Kiuruveden kaupunki, Pihtiputaan kunta · Juha-Pekka Rusanen, Ari Kinnunen, Pekka Matilainen, Ilpo Lukkarinen, Teemu Turunen"},
+{d:"pe",t:"13:00–13:45",s:"sata",title:"Elinvoimaa ja hyvinvointia kaupunkivihreällä – hyviä päätöksiä nyt!",who:"Viherympäristöliitto · Kirsi Alm-Siira, Tiina Elo, Pia Lohikoski, Jocka Träskbäck, Soile Ojala-Seppä, Jenni Lehtimäki, Matias Mäkiranta, Ranja Hautamäki"},
+{d:"pe",t:"14:00–14:45",s:"sata",title:"Kenen Helsinki? Kohtuuhintaisen asumisen rooli luottamuksen ja elinvoiman rakentajana",who:"Heka · Jussi-Pekka Rantanen, Maria Aspala, Johanna Laisaari, Anne Viita, Hannu Ruonavaara"},
+{d:"pe",t:"15:00–15:45",s:"sata",title:"Luottamus: vaara vai turva",who:"Porin Filosofinen Seura · Jussi Eronen, Timo Airaksinen, Matti Häyry, Jarno Hietalahti, Teea Kortetmäki"},
+
+{d:"pe",t:"10:00–10:45",s:"satakunta",title:"Urheilun todistustenjako",who:"Suomen Olympiakomitea · Petri Keskitalo, Mira Keränen, Timo Furuholm"},
+{d:"pe",t:"11:00–11:45",s:"satakunta",title:"Tukeeko seuraava hallitusohjelma toimintakykyistä Suomea?",who:"Olympiakomitea & TUL · Tommi Vasankari, Mika Poutala, Timo Heinonen, Tiina Elo, Saku Nikkanen"},
+{d:"pe",t:"12:00–12:45",s:"satakunta",title:"No business on a dead planet – kuka johtaa luontotyötä?",who:"Nature Business Network · Emma Kari, Nina Elomaa, Sirpa Pietikäinen, Oras Tynkkynen, Salla Sulasuo, Jorma Mikkonen, Heikki Holmen, Terhi Rauhamäki"},
+{d:"pe",t:"13:00–13:45",s:"satakunta",title:"Keskustelua kukoistavasta työelämästä kahvitauon äärellä",who:"Kahvitauko-podcast · Maarit Slätis, Mervi Männikkö, Veera Forsbacka, Henna Paananen, Eeva Terävä, Ilkka Kaasinen, Carla Björndahl"},
+{d:"pe",t:"14:00–14:45",s:"satakunta",title:"Mennyttä maailmaa vai huomisen luottamusta – mikä merkitys multilateraalisilla sopimuksilla on?",who:"UN Global Compact Suomi · Maria Sangder"},
+{d:"pe",t:"15:00–15:45",s:"satakunta",title:"Miksi nuoret eivät äänestä? – demokraattisen osallistumisen väylät monikriisien aikakaudella",who:"Nuorten Agenda2030 · Petra Karjalainen, Siiri Korhonen, Eleonoora Kauhanen, Ella Viitasalo, Venla Lehtinen"},
+
+{d:"pe",t:"10:00–18:00",s:"muu",title:"Lasten oma MiniParlamentti ja Keksijätyöpajat",who:"Samsung ja Tiedekoulu · Eteläranta"},
+{d:"pe",t:"09:00",s:"muu",title:"SuomiAreenan virallinen aamulenkki (5 km)",who:"APK-maratoonarit · startti Kirkkolavalta"},
+{d:"pe",t:"10:45 ja 13:45",s:"muu",title:"Hop!Fest: Big Wolf Company (EST, LVA) – otteita esityksestä Three Sisters",who:"hopfest.fi"}
+];
+
+</script>
+<script>
+  const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>';
+  const mins = t => { const m=(t.match(/(\d{1,2}):(\d{2})/)||[]); return m.length? (+m[1])*60+(+m[2]) : 9999; };
+  const norm = s => (s||"").toLowerCase().replace(/[äå]/g,'a').replace(/ö/g,'o');
+  const esc = s => (s||"").replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  const state = { day:"ti", q:"", off:new Set() };
+  const daysEl=document.getElementById('days');
+  const stagesEl=document.getElementById('stages');
+  const listEl=document.getElementById('list');
+
+  // day pills
+  DAYS.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.className='day'; b.dataset.day=d.key;
+    b.setAttribute('aria-pressed', i===0?'true':'false');
+    const p=d.long.split(' ');
+    b.innerHTML=`${p[0]}<small>${p[1]}</small>`;
+    b.onclick=()=>{ state.day=d.key; document.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed', x.dataset.day===d.key)); render(); window.scrollTo({top:0,behavior:'smooth'}); };
+    daysEl.appendChild(b);
+  });
+
+  // stage chips
+  const TOTAL=Object.keys(STAGES).length;
+  Object.entries(STAGES).forEach(([key,st])=>{
+    const b=document.createElement('button');
+    b.className='stagebtn'; b.dataset.stage=key; b.setAttribute('aria-pressed','true');
+    b.innerHTML=`<span class="dot" style="background:${st.color}"></span>${st.name}`;
+    b.onclick=()=>{ state.off.has(key)?state.off.delete(key):state.off.add(key); b.setAttribute('aria-pressed', !state.off.has(key)); updateStageCount(); render(); };
+    stagesEl.appendChild(b);
+  });
+  const countEl=document.getElementById('stagecount');
+  function updateStageCount(){ const on=TOTAL-state.off.size; countEl.textContent=`${on}/${TOTAL}`; countEl.dataset.all=(state.off.size===0); }
+  document.getElementById('reset').onclick=()=>{ state.off.clear(); document.querySelectorAll('.stagebtn').forEach(x=>x.setAttribute('aria-pressed','true')); updateStageCount(); render(); };
+  document.getElementById('q').addEventListener('input', e=>{ state.q=e.target.value; render(); });
+
+  // stage panel (mobile)
+  const toggle=document.getElementById('stagetoggle');
+  const panel=document.getElementById('stagepanel');
+  function setPanel(open){ panel.classList.toggle('open',open); toggle.setAttribute('aria-expanded',open); }
+  toggle.onclick=(e)=>{ e.stopPropagation(); setPanel(!panel.classList.contains('open')); };
+  document.addEventListener('click',(e)=>{ if(panel.classList.contains('open') && !panel.contains(e.target) && e.target!==toggle){ setPanel(false); } });
+  document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') setPanel(false); });
+
+  // keep time column clear of the sticky bar
+  const controls=document.getElementById('controls');
+  const setCtrlH=()=>document.documentElement.style.setProperty('--ctrlH', controls.offsetHeight+'px');
+  if(window.ResizeObserver) new ResizeObserver(setCtrlH).observe(controls);
+  window.addEventListener('resize', setCtrlH); window.addEventListener('orientationchange',()=>setTimeout(setCtrlH,200)); setCtrlH();
+
+  function render(){
+    const day=DAYS.find(d=>d.key===state.day);
+    document.getElementById('dayhead').textContent=day.long;
+    const q=norm(state.q);
+    let evts=EVENTS.filter(e=>e.d===state.day)
+                   .filter(e=>!state.off.has(e.s))
+                   .filter(e=> !q || norm(e.title+' '+e.who+' '+STAGES[e.s].name).includes(q));
+    evts.sort((a,b)=> mins(a.t)-mins(b.t) || a.t.localeCompare(b.t));
+    document.getElementById('daysub').innerHTML=`<span class="count">${evts.length}</span> ohjelmaa · kaikki lavat aikajärjestyksessä`;
+
+    if(!evts.length){ listEl.innerHTML=`<div class="empty">Ei osumia. <b>Tyhjennä haku</b> tai ota lisää lavoja näkyviin.</div>`; return; }
+
+    const groups=[]; let cur=null;
+    evts.forEach(e=>{
+      const label=e.t.split('–')[0].trim();
+      if(!cur||cur.label!==label){ cur={label,items:[]}; groups.push(cur); }
+      cur.items.push(e);
+    });
+
+    listEl.innerHTML=groups.map(g=>`
+      <section class="slot">
+        <div class="slottime">${g.label}</div>
+        <div class="cards">
+          ${g.items.map(e=>{
+            const st=STAGES[e.s];
+            return `<article class="card" style="border-left-color:${st.color}">
+              <div class="top">
+                <span class="cardtime">${CLOCK}${e.t}</span>
+                <span class="badge" style="background:${st.color}">${st.name}</span>
+              </div>
+              <h3>${esc(e.title)}</h3>
+              ${e.who?`<p class="who">${esc(e.who)}</p>`:''}
+            </article>`;
+          }).join('')}
+        </div>
+      </section>`).join('');
+  }
+  render();
+</script>
+</body>
+</html>
